@@ -48,5 +48,25 @@ private:
     static constexpr uint8_t BUFFER_SIZE = 20;
     float tempBuffer[BUFFER_SIZE] = {0};
     float pressureBuffer[BUFFER_SIZE] = {0};
+    
+    // RLS calibration parameters for magnetometer
+    static constexpr float MAG_RLS_LAMBDA = 0.99f;  // Forgetting factor
+    static constexpr float MAG_RLS_INIT_P = 100.0f; // Initial P matrix value
+    static constexpr float MAG_EXPECTED_NORM = 1.0f; // Expected normalized magnitude
+    static constexpr float MAG_RLS_MIN_NORM = 30.0f; // Minimum norm to start learning (to detect motion)
+    static constexpr float MAG_RLS_CONVERGENCE_THRESHOLD = 0.01f; // Convergence threshold for innovation
+    static constexpr uint32_t MAG_RLS_MIN_SAMPLES = 500; // Minimum samples before checking convergence
+    
+    // RLS state: [offset_x, offset_y, offset_z, scale_x, scale_y, scale_z]
+    float mag_rls_theta[6] = {0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+    float mag_rls_P[6][6] = {};
+    bool mag_rls_initialized = false;
+    bool mag_rls_motion_detected = false;
+    float mag_rls_last_innovation = 1.0f;
+    uint32_t mag_rls_sample_count = 0;
+    bool mag_rls_converged = false;
+    
+    void initMagRLS();
+    void updateMagRLS(float raw_x, float raw_y, float raw_z);
 };
 #endif /* SENSOR_HPP_ */
